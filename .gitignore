@@ -1,0 +1,24 @@
+# Dependencies & build outputs
+node_modules/
+src-tauri/target/
+src-tauri/gen/
+
+# Model weights, engine binaries, and local logs
+*.basalt
+*.safetensors
+*.gguf
+*.log
+server.log
+weights/
+engine/
+
+# OS & editor clutter
+.DS_Store
+Thumbs.db
+*.tmp
+.vscode/
+.idea/
+
+*.part
+release/
+__pycache__/

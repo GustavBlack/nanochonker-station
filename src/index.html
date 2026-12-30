@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NanoChonker Station</title>
+  <link rel="stylesheet" href="tech-moca/css/fonts.css">
+  <link rel="stylesheet" href="tech-moca/css/tokens.css">
+  <link rel="stylesheet" href="tech-moca/css/components.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="tm-topbar tm-titlebar" data-tauri-drag-region>
+    <span class="tm-brand" data-tauri-drag-region>NanoChonker Station</span>
+    <span class="tm-topbar-meta" data-tauri-drag-region id="recipe-meta">NemoChonk Nano 95B · MXFP4</span>
+    <div class="tm-window-controls">
+      <button class="tm-window-button" id="win-min" type="button" title="Minimise" aria-label="Minimise">
+        <span class="tm-window-face">
+          <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 5.5h6" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+        </span>
+      </button>
+      <button class="tm-window-button is-close" id="win-close" type="button" title="Close" aria-label="Close">
+        <span class="tm-window-face">
+          <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2.6 2.6l4.8 4.8M7.4 2.6l-4.8 4.8" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+        </span>
+      </button>
+    </div>
+  </header>
+
+  <main class="app">
+    <section class="hero">
+      <div class="rate">
+        <div class="rate-value" id="tok">0.0</div>
+        <div class="tm-eyebrow">tokens / second</div>
+        <div class="rate-best" id="best">best —</div>
+        <canvas id="spark" width="240" height="30"></canvas>
+      </div>
+
+      <div class="side">
+        <div class="status">
+          <span class="status-dot" id="dot"></span>
+          <span class="status-word" id="phase">Idle</span>
+        </div>
+        <dl class="tm-dl side-grid">
+          <div class="side-cell"><dt>Requests</dt><dd id="reqs">—</dd></div>
+          <div class="side-cell"><dt>Profile</dt><dd id="profile">Desktop</dd></div>
+          <div class="side-cell"><dt>VRAM</dt><dd id="vram">—</dd></div>
+          <div class="side-cell"><dt>Uptime</dt><dd id="uptime">—</dd></div>
+          <div class="side-cell"><dt>GPU</dt><dd id="gpu">—</dd></div>
+          <div class="side-cell"><dt>Prefill</dt><dd id="prefill">—</dd></div>
+        </dl>
+        <button class="tm-btn tm-btn--xs lan-chip" id="lan" type="button" title="Copy address">
+          <span id="lan-text">127.0.0.1:8080</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="controls">
+      <button class="tm-btn tm-btn--primary tm-btn--lg" id="action" type="button">Start server</button>
+      <button class="tm-btn tm-btn--danger-outline" id="stop" type="button" disabled>Stop</button>
+      <button class="tm-btn tm-btn--bare tm-btn--sm" id="gear" type="button">Settings</button>
+    </section>
+
+    <section class="log" id="log" title="Click to open the full log">
+      <div class="log-line" id="log-a"></div>
+      <div class="log-line" id="log-b">Choose a VRAM profile in Settings. Desktop is recommended.</div>
+    </section>
+  </main>
+
+  <div class="log-overlay" id="overlay" hidden>
+    <div class="log-head">
+      <span class="tm-eyebrow">Server log</span>
+      <button class="tm-btn tm-btn--sm" id="overlay-close" type="button">Close</button>
+    </div>
+    <pre id="log-full"></pre>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

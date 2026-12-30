@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <title>NanoChonker Station — Settings</title>
+  <link rel="stylesheet" href="tech-moca/css/fonts.css">
+  <link rel="stylesheet" href="tech-moca/css/tokens.css">
+  <link rel="stylesheet" href="tech-moca/css/components.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="tm-topbar tm-titlebar" data-tauri-drag-region>
+    <span class="tm-brand" data-tauri-drag-region>Settings</span>
+    <span class="tm-topbar-meta" data-tauri-drag-region>NanoChonker Station · RTX 5090</span>
+    <div class="tm-window-controls">
+      <button class="tm-window-button is-close" id="win-close" type="button" title="Close" aria-label="Close">
+        <span class="tm-window-face">
+          <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2.6 2.6l4.8 4.8M7.4 2.6l-4.8 4.8" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+        </span>
+      </button>
+    </div>
+  </header>
+
+  <main class="settings-page">
+    <fieldset class="profiles">
+      <legend class="tm-label">VRAM profile</legend>
+      <label>
+        <input type="radio" name="profile" value="Desktop" checked>
+        <span><strong>Desktop</strong> · Recommended<small>For everyday work alongside the model.</small></span>
+        <b>4 GiB reserve</b>
+      </label>
+      <label>
+        <input type="radio" name="profile" value="Workstation">
+        <span><strong>Workstation</strong><small>Slower replies give other GPU apps more memory.</small></span>
+        <b>6 GiB reserve</b>
+      </label>
+      <label>
+        <input type="radio" name="profile" value="Performance">
+        <span><strong>Performance</strong> · Dedicated systems only<small>Fastest replies with little room for other apps.</small></span>
+        <b>1 GiB reserve</b>
+      </label>
+    </fieldset>
+
+    <label class="tm-field" for="ctx">
+      <span class="tm-label">Context length (tokens)</span>
+      <div class="input-row">
+        <input class="tm-input" id="ctx" type="number" min="1024" max="262144" step="1024" value="262144">
+        <div class="preset-row" aria-label="Context presets">
+          <button class="tm-btn tm-btn--xs preset-btn" type="button" data-ctx="32768">32k</button>
+          <button class="tm-btn tm-btn--xs preset-btn" type="button" data-ctx="131072">128k</button>
+          <button class="tm-btn tm-btn--xs preset-btn" type="button" data-ctx="262144">256k</button>
+          <button class="tm-btn tm-btn--xs preset-btn custom-btn" type="button" id="custom-ctx">Custom</button>
+        </div>
+      </div>
+      <small class="tm-hint">1,024–262,144 tokens including replies. One request at a time.</small>
+    </label>
+
+    <label class="tm-field" for="lan">
+      <span class="tm-label">LAN exposure</span>
+      <select class="tm-input tm-select" id="lan">
+        <option value="0">This PC only (127.0.0.1)</option>
+        <option value="1">Also on the network (0.0.0.0)</option>
+      </select>
+      <small class="tm-hint">Adds a Windows Firewall rule for TCP 8080 on approval.</small>
+    </label>
+
+    <div class="tm-field" id="api-key-field">
+      <label class="tm-label" for="api-key-enabled">API key</label>
+      <select class="tm-input tm-select" id="api-key-enabled">
+        <option value="0">Off — no API key (default)</option>
+        <option value="1">On — require Bearer / x-api-key</option>
+      </select>
+      <div class="input-row api-key-row" id="api-key-row" hidden>
+        <input class="tm-input key-input" id="api-key" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" maxlength="256" placeholder="Paste or generate a key" aria-label="API key value">
+        <button class="tm-btn tm-btn--xs" id="api-key-generate" type="button">Generate</button>
+        <button class="tm-btn tm-btn--xs" id="api-key-copy" type="button">Copy</button>
+      </div>
+      <small class="tm-hint">Stored in plain text in settings.json and passed to Basalt at launch.</small>
+    </div>
+
+    <p class="tm-note is-warn lan-warning" id="lan-warning" hidden>No API key: anyone on your network can use the model.</p>
+
+    <label class="tm-field" for="engine-bin">
+      <span class="tm-label">Basalt engine (basalt.exe)</span>
+      <input class="tm-input path-input" id="engine-bin" type="text" spellcheck="false" placeholder="C:\...\basalt-v0.11.0-windows-x64\bin\basalt.exe">
+      <small class="tm-hint">Basalt v0.11.0 for Windows x64 with its Python environment.</small>
+    </label>
+
+    <label class="tm-field" for="model-path">
+      <span class="tm-label">Model pack (.basalt)</span>
+      <input class="tm-input path-input" id="model-path" type="text" spellcheck="false" placeholder="C:\...\Mistral-5-Nano-Preview-MXFP4.basalt">
+      <small class="tm-hint">Start downloads 59.2 GB if missing. Review the Mistral license first.</small>
+    </label>
+
+
+    <div class="info-block">
+      <dl class="tm-dl">
+        <dt>Model / Pack</dt><dd id="m-model">NemoChonk Nano 95B · MXFP4 · INT8 KV</dd>
+        <dt>Endpoint</dt><dd id="m-endpoint">—</dd>
+        <dt>API key</dt><dd id="m-api-key">Off</dd>
+        <dt>Stats</dt><dd id="m-stats">—</dd>
+        <dt>Engine</dt><dd id="m-bin">—</dd>
+        <dt>Weights</dt><dd id="m-weights">—</dd>
+        <dt>Drafter</dt><dd id="m-drafter">Native MTP · spec 4 · dynamic vision</dd>
+        <dt>Status</dt><dd id="m-ready">—</dd>
+        <dt>Log</dt><dd id="m-log">—</dd>
+        <dt>Engine ctx</dt><dd id="m-engine-ctx">—</dd>
+        <dt>VRAM split</dt><dd id="m-vram-parts">—</dd>
+      </dl>
+    </div>
+
+  </main>
+  <footer class="settings-actions">
+    <p class="tm-note" id="note">Applies on the next start.</p>
+
+    <div class="foot">
+      <button class="tm-btn tm-btn--primary tm-btn--sm" id="save" type="button">Save</button>
+      <button class="tm-btn tm-btn--sm" id="restart" type="button" hidden>Restart server</button>
+      <span class="tm-spacer"></span>
+      <button class="tm-btn tm-btn--bare tm-btn--sm" id="stats-page" type="button">Open stats page</button>
+      <button class="tm-btn tm-btn--bare tm-btn--sm" id="close" type="button">Close</button>
+    </div>
+  </footer>
+
+  <script src="settings.js"></script>
+</body>
+</html>

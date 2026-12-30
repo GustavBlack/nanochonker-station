@@ -1,0 +1,60 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "NanoChonker Station",
+  "version": "0.1.0",
+  "identifier": "io.github.nanochonker-station",
+  "build": {
+    "frontendDist": "../src"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "NanoChonker Station",
+        "width": 640,
+        "height": 320,
+        "minWidth": 640,
+        "minHeight": 320,
+        "maxWidth": 640,
+        "maxHeight": 320,
+        "resizable": false,
+        "decorations": false,
+        "dragDropEnabled": false,
+        "center": true,
+        "visible": true
+      },
+      {
+        "label": "settings",
+        "title": "NanoChonker Station \u2014 Settings",
+        "url": "settings.html",
+        "width": 480,
+        "height": 840,
+        "resizable": false,
+        "decorations": false,
+        "dragDropEnabled": false,
+        "center": true,
+        "visible": false
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis"
+    ],
+    "icon": [
+      "icons/icon.ico"
+    ],
+    "resources": {
+      "../scripts/setup.ps1": "scripts/setup.ps1",
+      "../LICENSE": "LICENSE",
+      "../THIRD_PARTY_NOTICES.md": "THIRD_PARTY_NOTICES.md",
+      "../src/tech-moca/fonts/LICENSE-*.txt": "licenses/",
+      "../RUST_LICENSES.txt": "RUST_LICENSES.txt"
+    }
+  }
+}
