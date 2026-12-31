@@ -61,10 +61,17 @@
       <button class="tm-btn tm-btn--bare tm-btn--sm" id="gear" type="button">Settings</button>
     </section>
 
-    <section class="log" id="log" title="Click to open the full log">
-      <div class="log-line" id="log-a"></div>
-      <div class="log-line" id="log-b">Choose a VRAM profile in Settings. Desktop is recommended.</div>
-    </section>
+    <div class="bottom-stack">
+      <div class="compat-bar" id="compat-bar" hidden>
+        <span class="compat-text" id="compat-text"></span>
+        <button class="compat-link" id="compat-docs" type="button">Resource guide ↗</button>
+        <button class="compat-dismiss" id="compat-dismiss" type="button" title="Dismiss" aria-label="Dismiss">×</button>
+      </div>
+      <section class="log" id="log" title="Click to open the full log">
+        <div class="log-line" id="log-a"></div>
+        <div class="log-line" id="log-b">Click Start server to download the model (first run) and serve.</div>
+      </section>
+    </div>
   </main>
 
   <div class="log-overlay" id="overlay" hidden>

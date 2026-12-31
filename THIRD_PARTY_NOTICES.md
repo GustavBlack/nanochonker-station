@@ -17,9 +17,9 @@ NanoChonker Station is an independent community release. Mistral, NVIDIA and the
 
 ## Runtime
 
-[Basalt v0.11.0](https://github.com/jesdga95/basalt/releases/tag/v0.11.0) (commit `14a54d7236`) provides the inference engine, expert placement, HTTP API, web statistics and benchmark fixtures. Copyright (c) 2026 Jesús Gulfo. Credit to jesdga95 and Basalt contributors. See the [MIT license](https://github.com/jesdga95/basalt/blob/v0.11.0/LICENSE) and the downloaded release's `THIRD_PARTY_LICENSES` file.
+[Basalt v0.11.0](https://github.com/jesdga95/basalt/releases/tag/v0.11.0) (commit `14a54d7236`) provides the inference engine, expert placement, HTTP API, web statistics and benchmark fixtures. Copyright (c) 2026 Jesús Gulfo. Credit to jesdga95 and Basalt contributors. See the [MIT license](https://github.com/jesdga95/basalt/blob/v0.11.0/LICENSE) and the bundled `engine/basalt-v0.11.0-windows-x64/THIRD_PARTY_LICENSES` file.
 
-The installer and portable archive contain the station. Basalt, its Python environment and the weights are installed separately. External tools and runtimes include [uv](https://github.com/astral-sh/uv), [curl](https://curl.se/), [NVIDIA CUDA and cuBLAS](https://developer.nvidia.com/cublas), and [Microsoft Edge WebView2](https://developer.microsoft.com/microsoft-edge/webview2/). Their respective licenses apply.
+Release packages (`setup.exe` and `portable.zip`) bundle Basalt `v0.11.0` together with a self-contained **CPython 3.13.5** embeddable runtime (PSF License Version 2) and Basalt's pinned HTTP server packages (`numpy`, `jinja2`, `markupsafe`, `regex`, `pyyaml`, `tqdm`, `pillow`, `pypdf`, `psutil`, `colorama`). Model weights are downloaded separately on first run. If CUDA 13 cuBLAS DLLs are not already installed on the machine, the station downloads NVIDIA's official `libcublas` redistributable (`libcublas-windows-x86_64-13.1.0.3-archive.zip`, SHA-256 `4ac4847bbe4f7709b244956fcfc32197a2954ee70b155cb67eebd9ee26f7e339`) on first start; NVIDIA's CUDA EULA applies. External system components include [curl](https://curl.se/) and [Microsoft Edge WebView2](https://developer.microsoft.com/microsoft-edge/webview2/). Their respective licenses apply.
 
 ## Station and bundled components
 

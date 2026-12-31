@@ -22,6 +22,11 @@
   </header>
 
   <main class="settings-page">
+    <div class="compat-bar" id="compat-bar" hidden>
+      <span class="compat-text" id="compat-text"></span>
+      <button class="compat-link" id="compat-docs" type="button">Resource guide ↗</button>
+    </div>
+
     <fieldset class="profiles">
       <legend class="tm-label">VRAM profile</legend>
       <label>
@@ -83,7 +88,7 @@
     <label class="tm-field" for="engine-bin">
       <span class="tm-label">Basalt engine (basalt.exe)</span>
       <input class="tm-input path-input" id="engine-bin" type="text" spellcheck="false" placeholder="C:\...\basalt-v0.11.0-windows-x64\bin\basalt.exe">
-      <small class="tm-hint">Basalt v0.11.0 for Windows x64 with its Python environment.</small>
+      <small class="tm-hint">Bundled Basalt v0.11.0 is used automatically. Override to point at another basalt.exe.</small>
     </label>
 
     <label class="tm-field" for="model-path">

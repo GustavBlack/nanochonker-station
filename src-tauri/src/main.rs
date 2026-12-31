@@ -1,5 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod runtime;
+
 use std::collections::VecDeque;
 use std::fs::OpenOptions;
 use std::io::{Read, Seek, SeekFrom};
@@ -33,6 +35,13 @@ const OFFICIAL_PACK_SHA256: &str =
     "a4112e8130f4ac34979a4e3b41ef93327786e5cb85a8ccc64d8a25a653fcc200";
 const OFFICIAL_PACK_SIZE: u64 = 59_214_119_810;
 
+const COMPAT_SPEC: runtime::CompatSpec = runtime::CompatSpec {
+    docs_url: "https://github.com/GustavBlack/nanochonker-station#requirements",
+    min_vram_mib: 30_000,
+    min_ram_gib: 60,
+    min_disk_gib: 65,
+};
+
 /// The elevated Windows Firewall helper, embedded at build time.
 const LAN_PS1: &str = include_str!("../../tools/lan_repair.ps1");
 
@@ -63,13 +72,7 @@ fn default_install_dir() -> PathBuf {
 }
 
 fn default_engine_bin() -> String {
-    default_install_dir()
-        .join("engine")
-        .join("basalt-v0.11.0-windows-x64")
-        .join("bin")
-        .join("basalt.exe")
-        .to_string_lossy()
-        .into_owned()
+    runtime::default_engine_bin(&default_install_dir())
 }
 
 fn default_model_path() -> String {
@@ -97,10 +100,9 @@ fn lan_result_path() -> PathBuf {
 }
 
 /// Derives the bundled Basalt `.venv\Scripts\python.exe` path from `<root>\bin\basalt.exe`.
+#[cfg(test)]
 fn sibling_venv_python(engine_bin: &str) -> Option<PathBuf> {
-    let p = Path::new(engine_bin);
-    let root = p.parent()?.parent()?;
-    Some(root.join(".venv").join("Scripts").join("python.exe"))
+    runtime::expected_venv_python(engine_bin)
 }
 
 // ---------------------------------------------------------------- settings
@@ -181,10 +183,7 @@ fn sanitize_settings(mut s: Settings) -> Settings {
     if s.api_key_enabled && s.api_key.is_empty() {
         s.api_key_enabled = false;
     }
-    s.engine_bin = s.engine_bin.trim().to_string();
-    if s.engine_bin.is_empty() {
-        s.engine_bin = default_engine_bin();
-    }
+    s.engine_bin = runtime::resolve_engine_bin(&s.engine_bin, &default_install_dir());
     s.model_path = s.model_path.trim().to_string();
     if s.model_path.is_empty() {
         s.model_path = default_model_path();
@@ -429,15 +428,17 @@ fn transfer_pack(st: &AppState, model_path: &str) -> Result<(), String> {
 
 fn check_engine(engine_bin: &str) -> Result<(), String> {
     if !Path::new(engine_bin).is_file() {
-        return Err(format!("Run scripts/setup.ps1 -SkipModel or select basalt.exe in Settings. Missing {engine_bin}"));
+        return Err(format!(
+            "Bundled Basalt engine not found at {engine_bin}. Reinstall NanoChonker Station or select basalt.exe in Settings."
+        ));
     }
-    if let Some(py) = sibling_venv_python(engine_bin) {
-        if !py.is_file() {
-            return Err(format!(
-                "Basalt Python environment missing at {} (run 'uv sync --frozen' in the engine directory)",
-                py.display()
-            ));
-        }
+    if runtime::sibling_python(engine_bin).is_none() {
+        let fallback = runtime::expected_venv_python(engine_bin)
+            .map(|p| p.display().to_string())
+            .unwrap_or_else(|| "engine Python runtime".into());
+        return Err(format!(
+            "Basalt Python runtime missing beside {engine_bin} (expected bundled python\\python.exe or {fallback})"
+        ));
     }
     Ok(())
 }
@@ -445,13 +446,18 @@ fn check_engine(engine_bin: &str) -> Result<(), String> {
 fn nanochonker_preflight(engine_bin: &str, model_path: &str) -> Result<String, String> {
     check_engine(engine_bin)?;
     let meta = std::fs::metadata(model_path)
-        .map_err(|_| "Missing pack. Start downloads 59.2 GB at the default path.")?;
+        .map_err(|_| "Engine ready · click Start server to download the 59.2 GB model pack.")?;
     if !meta.is_file() || meta.len() != OFFICIAL_PACK_SIZE {
         return Err(format!(
             "Expected a {OFFICIAL_PACK_SIZE}-byte MXFP4 pack at {model_path}."
         ));
     }
-    Ok("Ready · engine, Python and MXFP4 pack size checked".into())
+    let cublas_note = if runtime::find_cublas_dir(engine_bin, &default_install_dir()).is_some() {
+        "engine, cuBLAS 13, and MXFP4 pack ready"
+    } else {
+        "engine & pack ready (cuBLAS 13 auto-downloads on Start)"
+    };
+    Ok(format!("Ready · {cublas_note}"))
 }
 
 fn now_unix() -> u64 {
@@ -550,10 +556,12 @@ struct AppState {
     firewall_ok: Mutex<bool>,
     lan_reachable: Mutex<bool>,
     lan_issue: Mutex<Option<String>>,
+    compat: Mutex<runtime::CompatReport>,
 }
 
 impl AppState {
     fn new() -> Self {
+        let initial_settings = load_settings();
         Self {
             phase: Mutex::new("idle".into()),
             last_error: Mutex::new(None),
@@ -565,7 +573,7 @@ impl AppState {
             download_child: Mutex::new(None),
             started_at: Mutex::new(None),
             health: Mutex::new(false),
-            settings: Mutex::new(load_settings()),
+            settings: Mutex::new(initial_settings),
             running: Mutex::new(None),
             teardown_lock: Mutex::new(()),
             client: reqwest::blocking::Client::builder()
@@ -583,6 +591,12 @@ impl AppState {
             firewall_ok: Mutex::new(firewall_rule_ok()),
             lan_reachable: Mutex::new(false),
             lan_issue: Mutex::new(None),
+            compat: Mutex::new(runtime::CompatReport {
+                ok: true,
+                summary: None,
+                reasons: Vec::new(),
+                docs_url: COMPAT_SPEC.docs_url.to_string(),
+            }),
         }
     }
 
@@ -943,6 +957,25 @@ fn start_inner(st: &Arc<AppState>) -> Result<(), String> {
     let s = st.settings.lock().unwrap().clone();
     check_port()?;
     check_engine(&s.engine_bin)?;
+    let install_dir = default_install_dir();
+    let cublas_dir = if let Some(dir) = runtime::find_cublas_dir(&s.engine_bin, &install_dir) {
+        dir
+    } else {
+        st.set_phase("downloading");
+        let dir = runtime::ensure_cublas(
+            &install_dir,
+            &s.engine_bin,
+            &st.download_child,
+            &st.cancel,
+            verify_sha256,
+            |msg| push_log(st, msg),
+        )?;
+        st.set_phase("checking");
+        dir
+    };
+    if st.cancelled() {
+        return Err("Cancelled.".into());
+    }
     if !Path::new(&s.model_path).exists() {
         download_weights_blocking(st, &s.model_path)?;
         st.set_phase("checking");
@@ -970,9 +1003,13 @@ fn start_inner(st: &Arc<AppState>) -> Result<(), String> {
         .try_clone()
         .map_err(|e| format!("could not clone server.log handle: {e}"))?;
 
-    let args = build_serve_args(&s);
+    let mut args = build_serve_args(&s);
+    if let Some(py) = runtime::sibling_python(&s.engine_bin) {
+        args.splice(1..1, ["--python".into(), py.to_string_lossy().into_owned()]);
+    }
     let mut cmd = Command::new(&s.engine_bin);
     cmd.args(&args);
+    cmd.env("PATH", runtime::prepend_path_env(&cublas_dir));
     // Exercise the actual service in tests without allocating model memory.
     #[cfg(test)]
     cmd.arg("--mock-engine");
@@ -1082,6 +1119,7 @@ struct Preflight {
     lan_exposure: bool,
     engine_max_context: Option<u32>,
     model_id: String,
+    compat: runtime::CompatReport,
 }
 
 #[tauri::command]
@@ -1116,6 +1154,7 @@ async fn preflight(
     };
     let lan_ip = st.lan_ip_cache.lock().unwrap().clone();
     let firewall_ok = *st.firewall_ok.lock().unwrap();
+    let compat = st.compat.lock().unwrap().clone();
     Ok(Preflight {
         port: PORT,
         port_free: !server_running && check_port().is_ok(),
@@ -1132,6 +1171,7 @@ async fn preflight(
         lan_exposure: s.lan_exposure,
         engine_max_context,
         model_id,
+        compat,
     })
 }
 
@@ -1276,6 +1316,7 @@ struct Snapshot {
     running_model_path: String,
     engine_max_context: Option<u32>,
     model_id: String,
+    compat: runtime::CompatReport,
 }
 
 #[tauri::command]
@@ -1340,6 +1381,7 @@ async fn state(state: State<'_, Arc<AppState>>, after_seq: u64) -> Result<Snapsh
             .unwrap_or_default(),
         engine_max_context: *st.engine_max_context.lock().unwrap(),
         model_id: st.model_id.lock().unwrap().clone(),
+        compat: st.compat.lock().unwrap().clone(),
     };
     Ok(snap)
 }
@@ -1462,6 +1504,16 @@ fn open_stats() -> Result<(), String> {
     let url = format!("http://127.0.0.1:{PORT}/");
     Command::new("cmd")
         .args(["/c", "start", "", url.as_str()])
+        .creation_flags(CREATE_NO_WINDOW)
+        .spawn()
+        .map(|_| ())
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn open_docs() -> Result<(), String> {
+    Command::new("cmd")
+        .args(["/c", "start", "", COMPAT_SPEC.docs_url])
         .creation_flags(CREATE_NO_WINDOW)
         .spawn()
         .map(|_| ())
@@ -1652,12 +1704,19 @@ fn main() {
             minimize_main,
             close_app,
             open_stats,
+            open_docs,
             copy_text
         ])
         .setup(|app| {
             let handle = app.handle().clone();
             start_log_tail(handle.clone());
             start_monitor(handle.clone());
+            let st = handle.state::<Arc<AppState>>().inner().clone();
+            thread::spawn(move || {
+                let model = st.settings.lock().unwrap().model_path.clone();
+                let report = runtime::check_system_compat(COMPAT_SPEC, &model);
+                *st.compat.lock().unwrap() = report;
+            });
             Ok(())
         })
         .on_window_event(|window, event| {

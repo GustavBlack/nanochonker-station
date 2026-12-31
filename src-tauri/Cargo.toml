@@ -1,6 +1,6 @@
 [package]
 name = "nanochonker-station"
-version = "0.1.0"
+version = "0.1.1"
 description = "NanoChonker Station — Windows desktop serving console for NemoChonk Nano 95B on Basalt (RTX 5090)"
 edition = "2021"
 license = "MIT"

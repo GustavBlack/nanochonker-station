@@ -99,6 +99,14 @@ async function refreshMachinePanel() {
   el("m-log").title = p.log_file;
   el("m-engine-ctx").textContent = p.engine_max_context != null ? String(p.engine_max_context) : "—";
   el("m-vram-parts").textContent = "—";
+  const compatBar = el("compat-bar");
+  if (compatBar && p.compat && !p.compat.ok && p.compat.summary) {
+    el("compat-text").textContent = p.compat.summary;
+    el("compat-text").title = p.compat.summary;
+    compatBar.hidden = false;
+  } else if (compatBar) {
+    compatBar.hidden = true;
+  }
   return p;
 }
 
@@ -265,6 +273,7 @@ el("restart").addEventListener("click", async () => {
   }
 });
 el("stats-page").addEventListener("click", () => invoke("open_stats"));
+el("compat-docs").addEventListener("click", () => invoke("open_docs"));
 el("win-close").addEventListener("click", () => invoke("hide_settings"));
 el("close").addEventListener("click", () => invoke("hide_settings"));
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") invoke("hide_settings"); });

@@ -19,6 +19,7 @@ let lanReachable = false;
 let lanExposure = false;
 let lanText = "127.0.0.1:8080";
 let apiKeyOn = false;
+let compatDismissed = false;
 let series = [];
 
 function setDot(kind) {
@@ -109,6 +110,14 @@ async function pollState() {
     lastSeq = s.log_seq;
     pushLogs(s.logs);
     if (s.last_error) el("log-b").textContent = s.last_error;
+    const compatBar = el("compat-bar");
+    if (compatBar && s.compat && !s.compat.ok && s.compat.summary && !compatDismissed) {
+      el("compat-text").textContent = s.compat.summary;
+      el("compat-text").title = s.compat.summary;
+      compatBar.hidden = false;
+    } else if (compatBar) {
+      compatBar.hidden = true;
+    }
     lanReachable = s.lan_reachable;
     el("profile").textContent = s.running_profile || s.settings.profile;
     el("profile").title = s.running_profile && s.running_profile !== s.settings.profile
@@ -264,6 +273,11 @@ el("win-min").addEventListener("click", () => invoke("minimize_main"));
 el("win-close").addEventListener("click", () => invoke("close_app"));
 el("log").addEventListener("click", () => onOverlay(true));
 el("overlay-close").addEventListener("click", () => onOverlay(false));
+el("compat-docs").addEventListener("click", () => invoke("open_docs"));
+el("compat-dismiss").addEventListener("click", () => {
+  compatDismissed = true;
+  el("compat-bar").hidden = true;
+});
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") onOverlay(false); });
 
 setPhase("idle");

@@ -4,7 +4,7 @@
 
 Run **NemoChonk Nano 95B** (Mistral 5 Nano Preview) on a single **RTX 5090** from a Windows desktop console. The station starts [Basalt v0.11.0](https://github.com/jesdga95/basalt/releases/tag/v0.11.0) directly and serves text, images and tool calls through a local API.
 
-[Windows x64 installer](https://github.com/GustavBlack/nanochonker-station/releases/download/v0.1.0/nanochonker-station-0.1.0-windows-x64-setup.exe) · [Portable ZIP](https://github.com/GustavBlack/nanochonker-station/releases/download/v0.1.0/nanochonker-station-0.1.0-windows-x64-portable.zip) · [SHA-256 checksums](https://github.com/GustavBlack/nanochonker-station/releases/download/v0.1.0/SHA256SUMS.txt) · [Setup](#setup) · [Benchmarks](#rtx-5090-benchmarks)
+[Windows x64 installer](https://github.com/GustavBlack/nanochonker-station/releases/download/v0.1.1/nanochonker-station-0.1.1-windows-x64-setup.exe) · [Portable ZIP](https://github.com/GustavBlack/nanochonker-station/releases/download/v0.1.1/nanochonker-station-0.1.1-windows-x64-portable.zip) · [SHA-256 checksums](https://github.com/GustavBlack/nanochonker-station/releases/download/v0.1.1/SHA256SUMS.txt) · [Setup](#setup) · [Benchmarks](#rtx-5090-benchmarks)
 
 ## Choose a VRAM profile
 
@@ -35,25 +35,20 @@ These interface previews use sample paths and idle data.
 
 ### Requirements
 
-- Windows 10 or 11 x64, WebView2, Windows PowerShell, `curl.exe` and [uv](https://docs.astral.sh/uv/getting-started/installation/).
-- One RTX 5090 with 32 GB VRAM, a current NVIDIA driver and [CUDA 13 cuBLAS libraries](https://github.com/jesdga95/basalt/blob/v0.11.0/docs/platforms.md) on PATH or beside `basalt.exe`.
+- Windows 10 or 11 x64, WebView2, and built-in `curl.exe` (no `uv`, Python install, or PowerShell setup required for release builds).
+- One NVIDIA RTX 5090 with 32 GB VRAM (`sm_120` Blackwell) and a current NVIDIA driver. If CUDA 13 cuBLAS DLLs are not already installed on your PC, NanoChonker Station downloads them automatically from NVIDIA on first start.
 - Aim for **64 GiB of free system RAM** before launch for placement comparable to the benchmark machine (95 GiB total). The 55.15 GiB pack uses both GPU and host memory. If the log shows file-backed experts, close memory-heavy programs and restart.
-- Allow at least 65 GB free on disk for the 59.2 GB pack, runtime and setup files. Review the [Mistral 5 Ecosystem Open-Weight License](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview/blob/main/LICENSE.md) before downloading.
+- Allow at least 65 GB free on disk for the 59.2 GB model pack. Review the [Mistral 5 Ecosystem Open-Weight License](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview/blob/main/LICENSE.md) before downloading.
+- **Hardware check:** If your PC differs significantly from the tested RTX 5090 setup (GPU architecture, VRAM, RAM, or free disk space), NanoChonker Station displays a brief warning with a direct link back to this section.
 
 ### First launch
 
-1. Install the Windows app or extract the portable ZIP. The builds are unsigned and Windows may display a SmartScreen prompt. The app, installer and ZIP exclude the engine and weights.
-2. Open PowerShell in the app directory (by default `%LOCALAPPDATA%\NanoChonker Station` for the installer), extracted ZIP or repository. Install Basalt and its pinned Python environment.
+1. Install the Windows app or extract the portable ZIP. Both builds include **Basalt `v0.11.0`** and its self-contained runtime; only the model pack downloads on first run. (Builds are unsigned and Windows may show a SmartScreen prompt.)
+2. Open **NanoChonker Station**. If you already have the native pack, set its full path in **Settings** and save.
+3. Make sure port 8080 is free and click **Start server**. If CUDA 13 cuBLAS is missing on your system, it is fetched automatically from NVIDIA. If the model pack is missing, the station downloads it from [jesdga on Hugging Face](https://huggingface.co/jesdga/Mistral-5-Nano-Basalt) and verifies its size and SHA-256 before serving. **Stop** during transfer keeps a resumable `.part` file; click **Start server** again to resume.
+4. When the status reads **Serving**, click the address to copy the API base URL. Click the log strip for diagnostics.
 
-   ```powershell
-   powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\setup.ps1 -SkipModel
-   ```
-
-3. Open **NanoChonker Station**. If you already have the native pack, set its full path in **Settings** and save. You can also select an existing Basalt v0.11.0 `bin\basalt.exe` with its sibling environment in the engine root and skip step 2.
-4. Make sure port 8080 is free. Select **Start server**. If the pack is missing, the station downloads it from [jesdga on Hugging Face](https://huggingface.co/jesdga/Mistral-5-Nano-Basalt) and verifies its size and SHA-256 before serving. **Stop** during transfer keeps a resumable `.part` file. Select **Start server** again to resume.
-5. When the status reads **Serving**, click the address to copy the API base URL. Click the log strip for diagnostics.
-
-To download and verify both the engine archive and model up front, omit `-SkipModel` in step 2. Setup installs under `%LOCALAPPDATA%\NanoChonkerStation`. Existing packs selected in the app get a size check at startup. Compare their hash with [the published checksums](THIRD_PARTY_NOTICES.md) using `Get-FileHash -Algorithm SHA256` before use. Settings and logs live in `%APPDATA%\io.github.nanochonker-station`.
+Model weights and any auto-fetched cuBLAS runtime are stored under `%LOCALAPPDATA%\NanoChonkerStation`; settings and logs live in `%APPDATA%\io.github.nanochonker-station`. If you build from source without bundling `engine/`, `scripts\setup.ps1` remains available as an optional setup script.
 
 ### Connect a client
 

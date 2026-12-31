@@ -1,7 +1,7 @@
 {
   "name": "nanochonker-station",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "NanoChonker Station — lightweight Windows desktop console for serving NemoChonk Nano 95B on Basalt (RTX 5090)",
   "scripts": {
     "tauri": "tauri",
